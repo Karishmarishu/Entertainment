@@ -1,0 +1,39 @@
+const express = require("express");
+const cors = require("cors");
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+let videos = [
+  { id: 1, title: "Sample Video 1", url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", thumb: "https://via.placeholder.com/320x180?text=Video+1" },
+  { id: 2, title: "Sample Video 2", url: "https://www.youtube.com/watch?v=3JZ_D3ELwOQ", thumb: "https://via.placeholder.com/320x180?text=Video+2" }
+];
+
+// --- login (very simple, just check hard-coded) ---
+app.post("/login", (req, res) => {
+  const { username, password } = req.body;
+  if (username === "admin" && password === "admin123") {
+    return res.json({ ok: true, token: "simpletoken" });
+  }
+  res.status(401).json({ error: "Invalid credentials" });
+});
+
+// --- get all videos (public) ---
+app.get("/videos", (req, res) => {
+  res.json(videos);
+});
+
+// --- add new video (protected by token) ---
+app.post("/videos", (req, res) => {
+  if (req.headers.authorization !== "Bearer simpletoken") {
+    return res.status(403).json({ error: "Unauthorized" });
+  }
+  const { title, url, thumb } = req.body;
+  const id = videos.length + 1;
+  const v = { id, title, url, thumb: thumb || "https://via.placeholder.com/320x180" };
+  videos.push(v);
+  res.json(v);
+});
+
+app.listen(5000, () => console.log("Server running on http://localhost:5000"));

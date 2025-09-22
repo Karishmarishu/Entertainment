@@ -1,0 +1,167 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Mini Entertainment Site</title>
+  <style>
+    body { 
+      font-family: Arial, sans-serif; 
+      margin:0;
+      padding:0;
+      background: url("analyticsinsight_2024-07_6f36f896-56c5-432a-a56f-dcc03150a9d6_Media_and_Entertainment.avif") no-repeat center center fixed;
+      background-size: cover;
+      color: #fff;
+    }
+
+    h1 {
+      text-align: center;
+      padding: 20px;
+      margin: 0;
+      background: rgba(0,0,0,0.6);
+    }
+
+    #videos {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .video {
+      background: rgba(0,0,0,0.7);
+      border-radius: 10px;
+      padding: 10px;
+      width: 320px;
+      text-align: center;
+      transition: transform 0.2s;
+    }
+
+    .video:hover {
+      transform: scale(1.05);
+    }
+
+    .video img {
+      width: 100%;
+      border-radius: 8px;
+    }
+
+    .video h4 {
+      margin: 10px 0;
+      color: #ffcc00;
+    }
+
+    .video a {
+      display: inline-block;
+      margin-top: 5px;
+      text-decoration: none;
+      color: #fff;
+      background: #e50914;
+      padding: 8px 12px;
+      border-radius: 5px;
+    }
+
+    #login, #admin {
+      background: rgba(0,0,0,0.8);
+      padding: 20px;
+      max-width: 300px;
+      margin: 20px auto;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    input {
+      width: 90%;
+      padding: 8px;
+      margin: 8px 0;
+      border: none;
+      border-radius: 5px;
+    }
+
+    button {
+      background: #ff5722;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #e64a19;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎬 Mini Entertainment</h1>
+
+  <div id="videos"></div>
+
+  <div id="login">
+    <h3>Admin Login</h3>
+    <input id="user" placeholder="username"><br>
+    <input id="pass" type="password" placeholder="password"><br>
+    <button onclick="login()">Login</button>
+    <p id="msg"></p>
+  </div>
+
+  <div id="admin" style="display:none;">
+    <h3>Add New Video</h3>
+    <input id="title" placeholder="Title"><br>
+    <input id="url" placeholder="YouTube URL"><br>
+    <input id="thumb" placeholder="Thumbnail URL"><br>
+    <button onclick="addVideo()">Add</button>
+  </div>
+
+<script>
+const API = "http://localhost:5000";
+let token = null;
+
+async function loadVideos(){
+  const res = await fetch(API+"/videos");
+  const data = await res.json();
+  document.getElementById("videos").innerHTML =
+    data.map(v => `
+      <div class="video">
+        <img src="${v.thumb}">
+        <h4>${v.title}</h4>
+        <a href="${v.url}" target="_blank">▶ Watch</a>
+      </div>
+    `).join("");
+}
+loadVideos();
+
+async function login(){
+  const username = document.getElementById("user").value;
+  const password = document.getElementById("pass").value;
+  const res = await fetch(API+"/login", {
+    method:"POST", headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({username,password})
+  });
+  const data = await res.json();
+  if(data.token){
+    token = data.token;
+    document.getElementById("login").style.display="none";
+    document.getElementById("admin").style.display="block";
+  } else {
+    document.getElementById("msg").innerText="Login failed";
+  }
+}
+
+async function addVideo(){
+  const title = document.getElementById("title").value;
+  const url = document.getElementById("url").value;
+  const thumb = document.getElementById("thumb").value;
+  await fetch(API+"/videos", {
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json",
+      "Authorization":"Bearer "+token
+    },
+    body: JSON.stringify({title,url,thumb})
+  });
+  loadVideos();
+}
+</script>
+</body>
+</html>
